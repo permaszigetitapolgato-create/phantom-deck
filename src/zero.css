@@ -1,0 +1,152 @@
+/* ===== ZERO: Spicetify UI ===== */
+
+/* 1. Beállítások: itt hangolhatod */
+.Root {
+  --bg-url: url("https://images.steamusercontent.com/ugc/10113173347311594691/872D26B78C2355A06EDAE799D91C227602502D86/");
+  --bg-light: 0.85;                 /* kép fényereje, 1 = eredeti */
+  --glass: rgba(10, 10, 12, 0.42);  /* kisebb utolsó szám = jobban látszik a kép */
+  --hover: rgba(255, 255, 255, 0.09);
+  --line: rgba(255, 255, 255, 0.08);
+  --radius: 12px;
+  position: relative !important;
+  isolation: isolate !important;
+  background: #000 !important;
+}
+
+/* 2. Háttérkép */
+.Root::before {
+  content: "" !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: -1 !important;
+  background: var(--bg-url) 0 0 / 100% 100% no-repeat !important;
+  filter: brightness(var(--bg-light)) !important;
+  pointer-events: none !important;
+}
+
+/* 3. Átlátszó alaprétegek */
+.Root__top-container, .Root__globalNav, .Root__nav-bar, .Root__main-view,
+.Root__right-sidebar, .Root__now-playing-bar,
+.Root__nav-bar *:is(.main-yourLibraryX-library, .main-yourLibraryX-libraryContainer, .main-yourLibraryX-header),
+.main-nowPlayingBar-container, .main-nowPlayingBar-nowPlayingBar,
+.main-nowPlayingView-section, .main-view-container,
+.main-view-container__scroll-node, .main-view-container__scroll-node > div,
+.main-view-container__scroll-node-child, .main-home-content,
+.main-home-filterChipsSection, .main-trackList-trackListHeader,
+.main-actionBar-ActionBar {
+  background: transparent !important;
+}
+
+.Root__top-container, .Root__top-container .encore-dark-theme {
+  --background-base: transparent !important;
+}
+
+.under-main-view, .main-home-homeHeader, .main-entityHeader-backgroundColor,
+.main-entityHeader-overlay, .main-entityHeader-background,
+.main-actionBarBackground-background, .main-topBar-background,
+.main-home-filterChipsSection::before, .main-home-filterChipsSection::after {
+  display: none !important;
+}
+
+/* 4. Panelek */
+.Root__nav-bar, .Root__main-view, .Root__right-sidebar, .Root__now-playing-bar {
+  background: var(--glass) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius) !important;
+}
+.Root__now-playing-bar { margin: 0 8px 8px !important; }
+
+/* 5. Kártyák és dalsorok */
+.main-card-card, .main-trackList-trackListRow {
+  background: transparent !important;
+  border-radius: 8px !important;
+  transition: background-color .15s !important;
+}
+.main-card-card:hover, .main-card-card:focus-within,
+.main-trackList-trackListRow:hover,
+.main-trackList-trackListRow[aria-selected="true"] {
+  background: var(--hover) !important;
+}
+
+/* 6. Kereső és görgetősáv */
+.Root__globalNav input {
+  background: var(--glass) !important;
+  border: 1px solid var(--line) !important;
+}
+.os-scrollbar-handle {
+  background: rgba(255, 255, 255, 0.25) !important;
+  width: 4px !important;
+  border-radius: 4px !important;
+}
+
+/* 7. Fehér vezérlők */
+[data-testid="play-button"] > span {
+  background: #fff !important;
+  color: #000 !important;
+}
+.playback-bar, .volume-bar {
+  --fg-color: #fff !important;
+  --is-active-fg-color: #fff !important;
+}
+
+/* 8. Olvashatóság */
+.Root__main-view, .Root__nav-bar, .Root__now-playing-bar {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .7);
+}
+
+/* ===== ZERO: mintha nem is lenne UI ===== */
+.Root {
+  --dim: 0.82;                       /* kép fényereje, 1 = eredeti */
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+.Root::before { filter: brightness(var(--dim)) !important; }
+
+/* Nincs doboz, nincs keret */
+.Root__nav-bar, .Root__main-view, .Root__right-sidebar, .Root__now-playing-bar,
+.Root__globalNav input, .main-card-card,
+.Root__right-sidebar aside, .Root__right-sidebar aside * ,
+.Root__nav-bar [class*="yourLibrary"] {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* A szöveg saját árnyéktól marad olvasható */
+.Root__main-view, .Root__nav-bar, .Root__right-sidebar,
+.Root__now-playing-bar, .Root__globalNav {
+  text-shadow: 0 0 2px rgba(0,0,0,.9), 0 1px 10px rgba(0,0,0,.85);
+}
+.Root__globalNav svg, .Root__now-playing-bar svg, .main-actionBar-ActionBar svg {
+  filter: drop-shadow(0 1px 3px rgba(0,0,0,.9));
+}
+
+/* Borítók lebegnek */
+.main-card-card img { box-shadow: 0 10px 30px rgba(0,0,0,.45) !important; }
+.main-card-card { transition: transform .3s var(--ease) !important; }
+.main-card-card:hover { transform: translateY(-6px); }
+
+/* Kereső: egyetlen hajszálvonal */
+.Root__globalNav input {
+  border-radius: 0 !important;
+  border-bottom: 1px solid rgba(255,255,255,.3) !important;
+}
+
+/* Dalsorok: rámutatásra finom vonal rajzolódik */
+.main-trackList-trackListHeaderRow { border-bottom-color: transparent !important; }
+[data-testid="tracklist-row"] {
+  background: linear-gradient(#fff 0 0) left bottom / 0% 1px no-repeat !important;
+  transition: background-size .4s var(--ease) !important;
+}
+[data-testid="tracklist-row"]:hover { background-size: 100% 1px !important; }
+
+/* Fehér, csendes vezérlők */
+.playback-bar, .volume-bar { --fg-color: #fff !important; --is-active-fg-color: #fff !important; }
+[data-testid="control-button-playpause"] { transition: transform .25s var(--ease) !important; }
+[data-testid="control-button-playpause"]:hover { transform: scale(1.1); }
+.os-scrollbar { opacity: 0 !important; }
+.Root__main-view:hover .os-scrollbar { opacity: 1 !important; }
+
+/* Egyszeri, puha megjelenés */
+.Root__top-container { animation: appear .8s var(--ease) backwards; }
+@keyframes appear { from { opacity: 0; } }
