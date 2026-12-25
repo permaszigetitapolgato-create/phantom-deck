@@ -1,5 +1,5 @@
 {
-  "version": "2.3.0",
-  "signature": "WZMeLzfkR1EA5XEm/95Cw+NSGn3Y1NN109RJTjiDPJtUR5ABtngRsQlurgBobpGmEKhy2SqBfOmzBCpMzwypbg==",
-  "notes": "Beállításkereső a panel bal oldalán, Előzmények: az utolsó 50 dal, kattintásra indul, Pillanatok: elmented egy dal adott másodpercét, és később onnan folytatod, Fókusz időzítő: 25/5 vagy 50/10 perc, szünetben megállítja a zenét, Mi újság kártya frissítés után, és beállítás-varázsló új felhasználóknak, Hibajelentés egy gombbal a vágólapra."
+  "version": "2.3.1",
+  "signature": "VaPcXXZAcHF80UiWa1lN3lgwDvDHClFwmRPfxeqg0i0ycStuBebNR97KQzYum9YGcI/6Ta001MUTLcrpmswHGQ==",
+  "notes": "web update"
 }
