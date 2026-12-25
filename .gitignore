@@ -1,0 +1,3 @@
+*.pem
+installer/*.exe
+node_modules/

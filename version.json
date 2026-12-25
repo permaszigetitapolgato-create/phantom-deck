@@ -1,5 +1,5 @@
 {
-  "version": "2.1.0",
-  "sha256": "94cd52f1407577ea86be95625e9e244976738c07d63c0dde07e6fb2b93e72326",
-  "notes": "Automatikus frissítés saját ablakkal\nHibás verzió esetén visszaállás"
+  "version": "2.2.1",
+  "signature": "ywy9r6nrl4wgqGXemYP3hCmajUoJmSJzlCwLCVgbDmCwwy8xhx+Z7WT/L8F5danaN0fCeUSjotcl/GIHMBUc0Q==",
+  "notes": "Első aláírt kiadás"
 }
