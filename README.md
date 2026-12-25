@@ -12,7 +12,11 @@ Node.js kell hozzá. `node remote/phantom-remote.js`, majd a kiírt PIN-t add me
 A telefon és a gép legyen ugyanazon az otthoni hálózaton. A kapcsolat titkosítatlan, nyilvános Wi-Fi-n ne használd.
 
 ## Új verzió kiadása
-Írd át a `VERSION` értékét az `src/zero-panel.js`-ben és a `version.json`-ban, majd készíts új Release-t.
+1. Módosítsd az `src/zero-panel.js`-t.
+2. `node release.js 2.2.0 "Mi változott"`
+3. Töltsd fel az `src/zero-panel.js` és a `version.json` fájlt egyszerre. A fájlt utána ne szerkeszd a weben, mert az ellenőrző összeg nem fog egyezni.
+
+A felhasználók a Spotifyban kapnak értesítést. A frissítés ebből a repóból futtat kódot, ezért a GitHub-fiókon legyen kétlépcsős azonosítás.
 
 ## Fordítás
 NSIS 3, az `installer` mappában: `makensis -INPUTCHARSET UTF8 ign.nsi`

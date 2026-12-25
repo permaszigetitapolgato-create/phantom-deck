@@ -1,1 +1,5 @@
-{ "version": "2.0.0" }
+{
+  "version": "2.1.0",
+  "sha256": "94cd52f1407577ea86be95625e9e244976738c07d63c0dde07e6fb2b93e72326",
+  "notes": "Automatikus frissítés saját ablakkal\nHibás verzió esetén visszaállás"
+}
