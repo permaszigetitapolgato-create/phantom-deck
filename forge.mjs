@@ -71,6 +71,10 @@ const commands = {
   publish() {
     commands.verify();
     const { version } = JSON.parse(fs.readFileSync("version.json", "utf8"));
+    const pending = execFileSync("git", ["status", "--porcelain", "--untracked-files=all"], { encoding: "utf8" });
+    const secret = pending.split("\n").find(line => /\.(pem|key|pfx|env)\b|password|jelszo/i.test(line));
+    if (secret) die("Gyanús fájl, nem töltöm fel: " + secret.slice(3));
+    console.log(pending);
     const git = (...args) => execFileSync("git", args, { stdio: "inherit" });
     try {
       git("add", "-A"); git("commit", "-m", `release: v${version}`); git("tag", `v${version}`);
@@ -83,6 +87,18 @@ const commands = {
     const checks = [["Node.js 18+", Number(process.versions.node.split(".")[0]) >= 18], ["git", has("git")],
       ["aláíró kulcs", fs.existsSync(KEYFILE)], ["nyilvános kulcs a kódban", !!field(read(), "PUBKEY")], ["bővítmény", fs.existsSync(SRC)]];
     for (const [name, good] of checks) console.log(`${good ? green("✔") : red("✘")} ${name}`);
+  },
+  async undo() {
+    const git = (...args) => execFileSync("git", args, { encoding: "utf8" });
+    const [current, previous] = git("tag", "--list", "v*", "--sort=-v:refname").trim().split(/\r?\n/);
+    if (!previous) die("Nincs előző kiadás");
+    const version = field(read(), "VERSION");
+    const old = git("show", previous + ":" + SRC).replace(/(const (?:BUILD|VERSION) = )"[\d.]+"/g, '$1"' + version + '"');
+    if (field(old, "PUBKEY") !== field(read(), "PUBKEY")) die("Az előző kiadás más kulccsal készült");
+    fs.copyFileSync(SRC, SRC + ".bak");
+    fs.writeFileSync(SRC, old);
+    commands.release(["patch", "Visszaállás erre: " + previous]);
+    ok("Ellenőrizd, majd: node forge.mjs publish");
   },
   async remote() { await import("./remote/phantom-remote.mjs"); },
   help() {
