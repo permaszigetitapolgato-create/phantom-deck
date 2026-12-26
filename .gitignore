@@ -1,3 +1,13 @@
 *.pem
 installer/*.exe
 node_modules/
+forge.mjs
+test
+package.json
+upgrade.mjs
+site-update.mjs
+move-site.mjs
+deploy-hq.mjs
+hide-dev.mjs
+phantom-hq.html
+*.bak

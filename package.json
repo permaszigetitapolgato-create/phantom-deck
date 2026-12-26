@@ -1,3 +1,0 @@
-{ "name": "phantom-deck", "version": "1.0.0", "private": true, "type": "module",
-  "engines": { "node": ">=18" },
-  "scripts": { "test": "node --test", "forge": "node forge.mjs", "remote": "node forge.mjs remote" } }
