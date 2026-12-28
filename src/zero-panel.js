@@ -1,12 +1,16 @@
 // PHANTOM DECK (Spicetify extension) - created by mateosz
 (function phantomDeck() {
-  const BUILD = "2.3.6";
+  const BUILD = "2.3.7";
+  if (!window.__pdUpdate) { if (window.__pdLoaded) return; window.__pdLoaded = true; }
   try {
     const update = JSON.parse(localStorage.getItem("phantom-deck:update"));
     if (update && update.version.localeCompare(BUILD, undefined, { numeric: true }) > 0) {
-      if (localStorage.getItem("phantom-deck:pending") === update.version) throw new Error("az előző indítás nem sikerült");
+      const tries = Number(localStorage.getItem("phantom-deck:tries") || 0);
+      if (tries >= 5) throw new Error("a frissites otszor nem indult el");
+      localStorage.setItem("phantom-deck:tries", tries + 1);
       localStorage.setItem("phantom-deck:pending", update.version);
-      new Function(update.code)();
+      window.__pdUpdate = true;
+      try { new Function(update.code)(); } finally { window.__pdUpdate = false; }
       return;
     }
   } catch (err) {
@@ -14,7 +18,7 @@
     const bad = localStorage.getItem("phantom-deck:pending");
     if (bad) localStorage.setItem("phantom-deck:bad", bad);
     localStorage.removeItem("phantom-deck:update");
-    localStorage.removeItem("phantom-deck:pending");
+    localStorage.removeItem("phantom-deck:pending"); localStorage.removeItem("phantom-deck:tries");
   }
 
 (function boss() {
@@ -22,7 +26,7 @@
   if (!(S?.Topbar && S?.PopupModal && S?.Player && S?.LocalStorage)) return setTimeout(boss, 300);
 
   const INSTALL_SPLASH = true;
-  const VERSION = "2.3.6";
+  const VERSION = "2.3.7";
   const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAELlvNiitDJzvYGm0Bw9ypTDI9CcDAzb5POhik5B74lFY8RVeHz/1ZD2Z4Gx33j65KhuarFxZAUmnm68lpmbOk8g=="; // a "node forge.mjs keys" tölti ki
   const REPO = "permaszigetitapolgato-create/phantom-deck"; // a frissítés CSAK innen jöhet
   const BASE_CSS = "/* ===== ZERO: Spicetify UI ===== */\n\n/* 1. Be\u00e1ll\u00edt\u00e1sok: itt hangolhatod */\n.Root {\n  --bg-url: url(\"https://images.steamusercontent.com/ugc/10113173347311594691/872D26B78C2355A06EDAE799D91C227602502D86/\");\n  --bg-light: 0.85;                 /* k\u00e9p f\u00e9nyereje, 1 = eredeti */\n  --glass: rgba(10, 10, 12, 0.42);  /* kisebb utols\u00f3 sz\u00e1m = jobban l\u00e1tszik a k\u00e9p */\n  --hover: rgba(255, 255, 255, 0.09);\n  --line: rgba(255, 255, 255, 0.08);\n  --radius: 12px;\n  position: relative !important;\n  isolation: isolate !important;\n  background: #000 !important;\n}\n\n/* 2. H\u00e1tt\u00e9rk\u00e9p */\n.Root::before {\n  content: \"\" !important;\n  position: fixed !important;\n  inset: 0 !important;\n  z-index: -1 !important;\n  background: var(--bg-url) 0 0 / 100% 100% no-repeat !important;\n  filter: brightness(var(--bg-light)) !important;\n  pointer-events: none !important;\n}\n\n/* 3. \u00c1tl\u00e1tsz\u00f3 alapr\u00e9tegek */\n.Root__top-container, .Root__globalNav, .Root__nav-bar, .Root__main-view,\n.Root__right-sidebar, .Root__now-playing-bar,\n.Root__nav-bar *:is(.main-yourLibraryX-library, .main-yourLibraryX-libraryContainer, .main-yourLibraryX-header),\n.main-nowPlayingBar-container, .main-nowPlayingBar-nowPlayingBar,\n.main-nowPlayingView-section, .main-view-container,\n.main-view-container__scroll-node, .main-view-container__scroll-node > div,\n.main-view-container__scroll-node-child, .main-home-content,\n.main-home-filterChipsSection, .main-trackList-trackListHeader,\n.main-actionBar-ActionBar {\n  background: transparent !important;\n}\n\n.Root__top-container, .Root__top-container .encore-dark-theme {\n  --background-base: transparent !important;\n}\n\n.under-main-view, .main-home-homeHeader, .main-entityHeader-backgroundColor,\n.main-entityHeader-overlay, .main-entityHeader-background,\n.main-actionBarBackground-background, .main-topBar-background,\n.main-home-filterChipsSection::before, .main-home-filterChipsSection::after {\n  display: none !important;\n}\n\n/* 4. Panelek */\n.Root__nav-bar, .Root__main-view, .Root__right-sidebar, .Root__now-playing-bar {\n  background: var(--glass) !important;\n  border: 1px solid var(--line) !important;\n  border-radius: var(--radius) !important;\n}\n.Root__now-playing-bar { margin: 0 8px 8px !important; }\n\n/* 5. K\u00e1rty\u00e1k \u00e9s dalsorok */\n.main-card-card, .main-trackList-trackListRow {\n  background: transparent !important;\n  border-radius: 8px !important;\n  transition: background-color .15s !important;\n}\n.main-card-card:hover, .main-card-card:focus-within,\n.main-trackList-trackListRow:hover,\n.main-trackList-trackListRow[aria-selected=\"true\"] {\n  background: var(--hover) !important;\n}\n\n/* 6. Keres\u0151 \u00e9s g\u00f6rget\u0151s\u00e1v */\n.Root__globalNav input {\n  background: var(--glass) !important;\n  border: 1px solid var(--line) !important;\n}\n.os-scrollbar-handle {\n  background: rgba(255, 255, 255, 0.25) !important;\n  width: 4px !important;\n  border-radius: 4px !important;\n}\n\n/* 7. Feh\u00e9r vez\u00e9rl\u0151k */\n[data-testid=\"play-button\"] > span {\n  background: #fff !important;\n  color: #000 !important;\n}\n.playback-bar, .volume-bar {\n  --fg-color: #fff !important;\n  --is-active-fg-color: #fff !important;\n}\n\n/* 8. Olvashat\u00f3s\u00e1g */\n.Root__main-view, .Root__nav-bar, .Root__now-playing-bar {\n  text-shadow: 0 1px 3px rgba(0, 0, 0, .7);\n}\n\n/* ===== ZERO: mintha nem is lenne UI ===== */\n.Root {\n  --dim: 0.82;                       /* k\u00e9p f\u00e9nyereje, 1 = eredeti */\n  --ease: cubic-bezier(.2, .8, .2, 1);\n}\n.Root::before { filter: brightness(var(--dim)) !important; }\n\n/* Nincs doboz, nincs keret */\n.Root__nav-bar, .Root__main-view, .Root__right-sidebar, .Root__now-playing-bar,\n.Root__globalNav input, .main-card-card,\n.Root__right-sidebar aside, .Root__right-sidebar aside * ,\n.Root__nav-bar [class*=\"yourLibrary\"] {\n  background-color: transparent !important;\n  background-image: none !important;\n  border-color: transparent !important;\n  box-shadow: none !important;\n}\n\n/* A sz\u00f6veg saj\u00e1t \u00e1rny\u00e9kt\u00f3l marad olvashat\u00f3 */\n.Root__main-view, .Root__nav-bar, .Root__right-sidebar,\n.Root__now-playing-bar, .Root__globalNav {\n  text-shadow: 0 0 2px rgba(0,0,0,.9), 0 1px 10px rgba(0,0,0,.85);\n}\n.Root__globalNav svg, .Root__now-playing-bar svg, .main-actionBar-ActionBar svg {\n  filter: drop-shadow(0 1px 3px rgba(0,0,0,.9));\n}\n\n/* Bor\u00edt\u00f3k lebegnek */\n.main-card-card img { box-shadow: 0 10px 30px rgba(0,0,0,.45) !important; }\n.main-card-card { transition: transform .3s var(--ease) !important; }\n.main-card-card:hover { transform: translateY(-6px); }\n\n/* Keres\u0151: egyetlen hajsz\u00e1lvonal */\n.Root__globalNav input {\n  border-radius: 0 !important;\n  border-bottom: 1px solid rgba(255,255,255,.3) !important;\n}\n\n/* Dalsorok: r\u00e1mutat\u00e1sra finom vonal rajzol\u00f3dik */\n.main-trackList-trackListHeaderRow { border-bottom-color: transparent !important; }\n[data-testid=\"tracklist-row\"] {\n  background: linear-gradient(#fff 0 0) left bottom / 0% 1px no-repeat !important;\n  transition: background-size .4s var(--ease) !important;\n}\n[data-testid=\"tracklist-row\"]:hover { background-size: 100% 1px !important; }\n\n/* Feh\u00e9r, csendes vez\u00e9rl\u0151k */\n.playback-bar, .volume-bar { --fg-color: #fff !important; --is-active-fg-color: #fff !important; }\n[data-testid=\"control-button-playpause\"] { transition: transform .25s var(--ease) !important; }\n[data-testid=\"control-button-playpause\"]:hover { transform: scale(1.1); }\n.os-scrollbar { opacity: 0 !important; }\n.Root__main-view:hover .os-scrollbar { opacity: 1 !important; }\n\n/* Egyszeri, puha megjelen\u00e9s */\n.Root__top-container { animation: appear .8s var(--ease) backwards; }\n@keyframes appear { from { opacity: 0; } }\n";
@@ -41,7 +45,40 @@
   let cfg = { ...DEF, ...load(KEY, {}) };
   const stats = load(KEY + ":stats", {});
   const note = m => S.showNotification(`${NAME} · ${m}`);
-  const meta = () => P.data?.item?.metadata || {};
+  const meta = () => {
+    const i = P.data?.item || P.data?.track, m = i?.metadata || {};
+    return { ...m, title: m.title || i?.name || "", artist_name: m.artist_name || i?.artists?.map(x => x.name).join(", ") || "",
+      image_url: m.image_url || i?.images?.[0]?.url || "", is_explicit: m.is_explicit ?? String(!!i?.isExplicit) };
+  };
+  /* sajat esemenyfigyelo: akkor is mukodik, ha a Spotify nem kuld esemenyt */
+  const listeners = { songchange: [], onplaypause: [] };
+  const on = (n, f) => listeners[n].push(f);
+  const emit = n => listeners[n].forEach(f => { try { f(); } catch (e) { console.error("PHANTOM DECK", e); } });
+  let lastUri = P.data?.item?.uri, lastPlay;
+  setInterval(() => {
+    const uri = P.data?.item?.uri, playing = !!P.isPlaying();
+    if (uri && uri !== lastUri) { lastUri = uri; emit("songchange"); }
+    if (playing !== lastPlay) { lastPlay = playing; emit("onplaypause"); }
+  }, 500);
+  const playUri = async uri => {
+    try { if (P.playUri) await P.playUri(uri); else await S.Platform.PlayerAPI.play({ uri }, {}, {}); }
+    catch (e) { note("nem indithato: " + e.message); }
+  };
+  async function getLyrics(uri) {
+    try {
+      const r = await S.CosmosAsync.get("https://spclient.wg.spotify.com/color-lyrics/v2/track/" + uri.split(":")[2] + "?format=json&market=from_token");
+      if (r?.lyrics?.lines?.length) return { lines: r.lyrics.lines, synced: r.lyrics.syncType === "LINE_SYNCED" };
+    } catch {}
+    const m = meta(), q = new URLSearchParams({ artist_name: m.artist_name.split(",")[0], track_name: m.title });
+    const d = await (await fetch("https://lrclib.net/api/get?" + q)).json();
+    const synced = !!d.syncedLyrics;
+    const lines = String(d.syncedLyrics || d.plainLyrics || "").split("\n").map(row => {
+      const t = row.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/);
+      return t ? { startTimeMs: (+t[1] * 60 + +t[2]) * 1000, words: t[3] } : { startTimeMs: 0, words: row };
+    });
+    if (!lines.some(l => l.words)) throw new Error("nincs dalszoveg");
+    return { lines, synced };
+  }
   const copy = t => S.Platform?.ClipboardAPI?.copy ? S.Platform.ClipboardAPI.copy(t) : navigator.clipboard.writeText(t);
 
   /* ---------- megjelenés ---------- */
@@ -110,7 +147,7 @@
   const skip = why => { if (skips++ < 8) { P.next(); note(`átugorva: ${why}`); } };
   const setVol = v => P.setVolume(Math.min(1, Math.max(0, v)));
 
-  P.addEventListener("songchange", () => {
+  on("songchange", () => {
     a = b = null; outroDone = false;
     if (stopAfter) { stopAfter = false; setTimeout(() => P.pause(), 200); return; }
     const m = meta(), text = `${m.title} ${m.artist_name}`.toLowerCase();
@@ -229,7 +266,11 @@
         ["Alaphelyzet", preset(DEF)]])]
   };
 
-  function control([type, key, label, extra]) {
+  function control(entry) {
+    try { return controlRaw(entry); }
+    catch (e) { console.error(NAME, e); return el("div", "color:#ff2a45", "Hiba ebben a beállításban: " + e.message); }
+  }
+  function controlRaw([type, key, label, extra]) {
     if (type === "custom") return key();
     const el = document.createElement("div");
     if (type === "info") { el.textContent = key(); el.className = "row"; return el; }
@@ -342,7 +383,7 @@
     playBtn.textContent = P.isPlaying() ? "⏸" : "▶";
     pickAccent();
   }
-  P.addEventListener("onplaypause", () => setTimeout(sync, 100));
+  on("onplaypause", () => setTimeout(sync, 100));
 
   /* dalonkénti emlékezet + előadó statisztika */
   const songs = load(KEY + ":songs", {}), artists = load(KEY + ":artists", {});
@@ -354,7 +395,7 @@
     store("songs", songs); note("megjegyezve: hangerő, A–B, kezdőpont");
   }
   function forgetSong() { delete songs[P.data?.item?.uri]; store("songs", songs); note("elfelejtve"); }
-  P.addEventListener("songchange", () => {
+  on("songchange", () => {
     const uri = P.data?.item?.uri, name = meta().artist_name;
     if (volBefore !== null) { setVol(volBefore); volBefore = null; }
     setTimeout(() => {
@@ -594,9 +635,9 @@
       if (uri !== shownFor) {
         shownFor = uri; rows = []; box.replaceChildren(el("div", "font-size:22px", "Dalszöveg betöltése…"));
         try {
-          const res = await S.CosmosAsync.get(`https://spclient.wg.spotify.com/color-lyrics/v2/track/${uri.split(":")[2]}?format=json&market=from_token`);
+          const got = await getLyrics(uri);
           if (layer !== box || uri !== shownFor) return;
-          lines = res.lyrics.lines; synced = res.lyrics.syncType === "LINE_SYNCED";
+          lines = got.lines; synced = got.synced;
           rows = Array.from({ length: 7 }, () => el("div", "font:700 min(4vw,40px) Bahnschrift,sans-serif;padding:0 8vw;min-height:1.2em"));
           box.replaceChildren(...rows);
         } catch { if (layer === box) box.replaceChildren(el("div", "font-size:22px", "Ehhez a dalhoz nem érhető el dalszöveg.")); return; }
@@ -767,7 +808,7 @@
       Object.assign(cfg, scene); save();
     } else if (before) { Object.assign(cfg, before); before = null; store("before", null); save(); }
   }
-  P.addEventListener("songchange", switchScene);
+  on("songchange", switchScene);
   setTimeout(switchScene, 3000);
   function saveScene() {
     if (!context()) return note("indíts el egy listát");
@@ -777,7 +818,7 @@
 
   /* ---------- évi összefoglaló ---------- */
   const yearly = load(KEY + ":year", {});
-  P.addEventListener("songchange", () => {
+  on("songchange", () => {
     const uri = P.data?.item?.uri, name = meta().artist_name;
     setTimeout(() => {
       if (!name || P.data?.item?.uri !== uri) return;
@@ -856,15 +897,24 @@
   const rowButton = (text, fn) => { const b = el("button", "text-align:left;margin:3px 0", text); b.onclick = fn; return b; };
   const clock = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
   const history = load(KEY + ":history", []), marks = load(KEY + ":marks", []);
-  P.addEventListener("songchange", () => {
-    const uri = P.data?.item?.uri, title = `${meta().artist_name} – ${meta().title}`;
+  function record() {
+    const uri = P.data?.item?.uri, title = meta().artist_name + " – " + meta().title;
     if (!uri || history[0]?.uri === uri) return;
     history.unshift({ uri, title }); history.length = Math.min(history.length, 50); store("history", history);
-  });
+  }
+  on("songchange", record); setTimeout(record, 1500); setInterval(record, 5000);
   function historyList() {
     const box = el("div", "display:flex;flex-direction:column");
-    for (const h of history) box.append(rowButton(h.title, () => P.playUri(h.uri)));
-    if (!history.length) box.append(el("div", "", "Még üres. A következő daltól gyűlik."));
+    let shown = "";
+    const fill = () => {
+      record();
+      const key = history[0]?.uri + history.length;
+      if (key === shown) return;
+      shown = key;
+      box.replaceChildren(...(history.length ? history.map(h => rowButton(h.title, () => playUri(h.uri))) : [el("div", "", "Indits el egy dalt.")]));
+    };
+    fill();
+    const timer = setInterval(() => box.isConnected ? fill() : clearInterval(timer), 1000);
     return box;
   }
   function addMark() {
@@ -877,7 +927,7 @@
     const box = el("div", "display:flex;flex-direction:column");
     marks.forEach((m, i) => {
       const row = el("div", "display:flex;gap:6px");
-      const go = rowButton(`${clock(m.pos)}  ${m.title}`, async () => { await P.playUri(m.uri); setTimeout(() => P.seek(m.pos), 800); });
+      const go = rowButton(`${clock(m.pos)}  ${m.title}`, async () => { await playUri(m.uri); setTimeout(() => P.seek(m.pos), 800); });
       go.style.flex = "1";
       row.append(go, rowButton("✕", () => { marks.splice(i, 1); store("marks", marks); open(); }));
       box.append(row);
@@ -944,10 +994,25 @@
     BTN([["25 / 5 perc", () => focus(25, 5)], ["50 / 10 perc", () => focus(50, 10)], ["Leállítás", () => focus(0)]])];
   TABS["Segítség"] = [BTN([["Hibajelentés másolása", report], ["Mi újság", () => { S.PopupModal.hide(); whatsNew(); }], ["Beállítás-varázsló", () => { S.PopupModal.hide(); wizard(); }]])];
 
+function selfTest() {
+    const checks = {
+      "dal adatai": () => P.data?.item?.uri && meta().title, "lejatszas inditasa": () => P.playUri || S.Platform?.PlayerAPI?.play,
+      "hangero": () => Number.isFinite(P.getVolume()), "pozicio": () => Number.isFinite(P.getProgress()),
+      "keveres": () => P.toggleShuffle, "kedveles": () => P.toggleHeart, "lista azonosito": () => context(),
+      "vagolap": () => S.Platform?.ClipboardAPI || navigator.clipboard, "tarolo": () => (store("test", 1), true),
+      "lejatszo sav": () => document.querySelector(".Root__now-playing-bar"), "borito kep": () => document.querySelector('.Root__now-playing-bar img[src*="/image/"]'),
+      "jobb panel": () => document.querySelector(".Root__right-sidebar")
+    };
+    const text = [NAME + " " + VERSION, ...Object.entries(checks).map(([n, f]) => { try { return (f() ? "OK    " : "HIBA  ") + n; } catch (e) { return "HIBA  " + n + ": " + e.message; } })].join("\n");
+    copy(text);
+    S.PopupModal.display({ title: NAME + " · önteszt", content: el("pre", "white-space:pre-wrap;user-select:text", text), isLarge: true });
+  }
+  TABS["Segítség"].unshift(BTN([["Önteszt futtatása", selfTest]]));
+
   const icon = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M8 1.2L14.5 4.8L8 8.4L1.5 4.8Z"/><path d="M8 3.4L10.6 4.8L8 6.2L5.4 4.8Z" fill="currentColor" stroke="none"/><path d="M1.5 8.4L8 12L14.5 8.4"/><path d="M1.5 11.4L8 15L14.5 11.4" stroke-dasharray="2.2 1.3" opacity=".7"/></svg>`;
   new S.Topbar.Button(NAME, icon, open);
   apply();
-  localStorage.removeItem("phantom-deck:pending");
+  localStorage.removeItem("phantom-deck:pending"); localStorage.removeItem("phantom-deck:tries");
   note("betöltve");
 })();
 })();
