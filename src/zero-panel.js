@@ -1,6 +1,6 @@
 // PHANTOM DECK (Spicetify extension) - created by mateosz
 (function phantomDeck() {
-  const BUILD = "2.3.7";
+  const BUILD = "2.4.0";
   if (!window.__pdUpdate) { if (window.__pdLoaded) return; window.__pdLoaded = true; }
   try {
     const update = JSON.parse(localStorage.getItem("phantom-deck:update"));
@@ -26,7 +26,8 @@
   if (!(S?.Topbar && S?.PopupModal && S?.Player && S?.LocalStorage)) return setTimeout(boss, 300);
 
   const INSTALL_SPLASH = true;
-  const VERSION = "2.3.7";
+  const EXTERNAL_UPDATER = false; // a telepito allitja igazra
+  const VERSION = "2.4.0";
   const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAELlvNiitDJzvYGm0Bw9ypTDI9CcDAzb5POhik5B74lFY8RVeHz/1ZD2Z4Gx33j65KhuarFxZAUmnm68lpmbOk8g=="; // a "node forge.mjs keys" tölti ki
   const REPO = "permaszigetitapolgato-create/phantom-deck"; // a frissítés CSAK innen jöhet
   const BASE_CSS = "/* ===== ZERO: Spicetify UI ===== */\n\n/* 1. Be\u00e1ll\u00edt\u00e1sok: itt hangolhatod */\n.Root {\n  --bg-url: url(\"https://images.steamusercontent.com/ugc/10113173347311594691/872D26B78C2355A06EDAE799D91C227602502D86/\");\n  --bg-light: 0.85;                 /* k\u00e9p f\u00e9nyereje, 1 = eredeti */\n  --glass: rgba(10, 10, 12, 0.42);  /* kisebb utols\u00f3 sz\u00e1m = jobban l\u00e1tszik a k\u00e9p */\n  --hover: rgba(255, 255, 255, 0.09);\n  --line: rgba(255, 255, 255, 0.08);\n  --radius: 12px;\n  position: relative !important;\n  isolation: isolate !important;\n  background: #000 !important;\n}\n\n/* 2. H\u00e1tt\u00e9rk\u00e9p */\n.Root::before {\n  content: \"\" !important;\n  position: fixed !important;\n  inset: 0 !important;\n  z-index: -1 !important;\n  background: var(--bg-url) 0 0 / 100% 100% no-repeat !important;\n  filter: brightness(var(--bg-light)) !important;\n  pointer-events: none !important;\n}\n\n/* 3. \u00c1tl\u00e1tsz\u00f3 alapr\u00e9tegek */\n.Root__top-container, .Root__globalNav, .Root__nav-bar, .Root__main-view,\n.Root__right-sidebar, .Root__now-playing-bar,\n.Root__nav-bar *:is(.main-yourLibraryX-library, .main-yourLibraryX-libraryContainer, .main-yourLibraryX-header),\n.main-nowPlayingBar-container, .main-nowPlayingBar-nowPlayingBar,\n.main-nowPlayingView-section, .main-view-container,\n.main-view-container__scroll-node, .main-view-container__scroll-node > div,\n.main-view-container__scroll-node-child, .main-home-content,\n.main-home-filterChipsSection, .main-trackList-trackListHeader,\n.main-actionBar-ActionBar {\n  background: transparent !important;\n}\n\n.Root__top-container, .Root__top-container .encore-dark-theme {\n  --background-base: transparent !important;\n}\n\n.under-main-view, .main-home-homeHeader, .main-entityHeader-backgroundColor,\n.main-entityHeader-overlay, .main-entityHeader-background,\n.main-actionBarBackground-background, .main-topBar-background,\n.main-home-filterChipsSection::before, .main-home-filterChipsSection::after {\n  display: none !important;\n}\n\n/* 4. Panelek */\n.Root__nav-bar, .Root__main-view, .Root__right-sidebar, .Root__now-playing-bar {\n  background: var(--glass) !important;\n  border: 1px solid var(--line) !important;\n  border-radius: var(--radius) !important;\n}\n.Root__now-playing-bar { margin: 0 8px 8px !important; }\n\n/* 5. K\u00e1rty\u00e1k \u00e9s dalsorok */\n.main-card-card, .main-trackList-trackListRow {\n  background: transparent !important;\n  border-radius: 8px !important;\n  transition: background-color .15s !important;\n}\n.main-card-card:hover, .main-card-card:focus-within,\n.main-trackList-trackListRow:hover,\n.main-trackList-trackListRow[aria-selected=\"true\"] {\n  background: var(--hover) !important;\n}\n\n/* 6. Keres\u0151 \u00e9s g\u00f6rget\u0151s\u00e1v */\n.Root__globalNav input {\n  background: var(--glass) !important;\n  border: 1px solid var(--line) !important;\n}\n.os-scrollbar-handle {\n  background: rgba(255, 255, 255, 0.25) !important;\n  width: 4px !important;\n  border-radius: 4px !important;\n}\n\n/* 7. Feh\u00e9r vez\u00e9rl\u0151k */\n[data-testid=\"play-button\"] > span {\n  background: #fff !important;\n  color: #000 !important;\n}\n.playback-bar, .volume-bar {\n  --fg-color: #fff !important;\n  --is-active-fg-color: #fff !important;\n}\n\n/* 8. Olvashat\u00f3s\u00e1g */\n.Root__main-view, .Root__nav-bar, .Root__now-playing-bar {\n  text-shadow: 0 1px 3px rgba(0, 0, 0, .7);\n}\n\n/* ===== ZERO: mintha nem is lenne UI ===== */\n.Root {\n  --dim: 0.82;                       /* k\u00e9p f\u00e9nyereje, 1 = eredeti */\n  --ease: cubic-bezier(.2, .8, .2, 1);\n}\n.Root::before { filter: brightness(var(--dim)) !important; }\n\n/* Nincs doboz, nincs keret */\n.Root__nav-bar, .Root__main-view, .Root__right-sidebar, .Root__now-playing-bar,\n.Root__globalNav input, .main-card-card,\n.Root__right-sidebar aside, .Root__right-sidebar aside * ,\n.Root__nav-bar [class*=\"yourLibrary\"] {\n  background-color: transparent !important;\n  background-image: none !important;\n  border-color: transparent !important;\n  box-shadow: none !important;\n}\n\n/* A sz\u00f6veg saj\u00e1t \u00e1rny\u00e9kt\u00f3l marad olvashat\u00f3 */\n.Root__main-view, .Root__nav-bar, .Root__right-sidebar,\n.Root__now-playing-bar, .Root__globalNav {\n  text-shadow: 0 0 2px rgba(0,0,0,.9), 0 1px 10px rgba(0,0,0,.85);\n}\n.Root__globalNav svg, .Root__now-playing-bar svg, .main-actionBar-ActionBar svg {\n  filter: drop-shadow(0 1px 3px rgba(0,0,0,.9));\n}\n\n/* Bor\u00edt\u00f3k lebegnek */\n.main-card-card img { box-shadow: 0 10px 30px rgba(0,0,0,.45) !important; }\n.main-card-card { transition: transform .3s var(--ease) !important; }\n.main-card-card:hover { transform: translateY(-6px); }\n\n/* Keres\u0151: egyetlen hajsz\u00e1lvonal */\n.Root__globalNav input {\n  border-radius: 0 !important;\n  border-bottom: 1px solid rgba(255,255,255,.3) !important;\n}\n\n/* Dalsorok: r\u00e1mutat\u00e1sra finom vonal rajzol\u00f3dik */\n.main-trackList-trackListHeaderRow { border-bottom-color: transparent !important; }\n[data-testid=\"tracklist-row\"] {\n  background: linear-gradient(#fff 0 0) left bottom / 0% 1px no-repeat !important;\n  transition: background-size .4s var(--ease) !important;\n}\n[data-testid=\"tracklist-row\"]:hover { background-size: 100% 1px !important; }\n\n/* Feh\u00e9r, csendes vez\u00e9rl\u0151k */\n.playback-bar, .volume-bar { --fg-color: #fff !important; --is-active-fg-color: #fff !important; }\n[data-testid=\"control-button-playpause\"] { transition: transform .25s var(--ease) !important; }\n[data-testid=\"control-button-playpause\"]:hover { transform: scale(1.1); }\n.os-scrollbar { opacity: 0 !important; }\n.Root__main-view:hover .os-scrollbar { opacity: 1 !important; }\n\n/* Egyszeri, puha megjelen\u00e9s */\n.Root__top-container { animation: appear .8s var(--ease) backwards; }\n@keyframes appear { from { opacity: 0; } }\n";
@@ -295,7 +296,7 @@
     return wrap;
   }
 
-  let tab = "Háttér";
+  let tab = "Kinézet";
   function open() {
     const root = document.createElement("div"), nav = document.createElement("nav"), body = document.createElement("main"), foot = document.createElement("footer");
     root.className = "zp"; foot.innerHTML = `<svg viewBox="0 20 200 160" width="34" height="28" fill="none">${LAYERS}</svg><br>${TAG}`;
@@ -770,8 +771,8 @@
     logo.animate([{ transform: "translateY(-4px)" }, { transform: "translateY(4px)" }], { duration: 1600, iterations: Infinity, direction: "alternate", easing: "ease-in-out" });
     if (automatic) yes.click();
   }
-  setTimeout(() => cfg.updates && checkUpdate(false), 12000);
-  setInterval(() => cfg.updates && checkUpdate(false), 3 * 3600000);
+  setTimeout(() => !EXTERNAL_UPDATER && cfg.updates && checkUpdate(false), 12000);
+  setInterval(() => !EXTERNAL_UPDATER && cfg.updates && checkUpdate(false), 3 * 3600000);
 
   /* ---------- témabolt ---------- */
   async function loadTheme(url) {
@@ -1008,6 +1009,36 @@ function selfTest() {
     S.PopupModal.display({ title: NAME + " · önteszt", content: el("pre", "white-space:pre-wrap;user-select:text", text), isLarge: true });
   }
   TABS["Segítség"].unshift(BTN([["Önteszt futtatása", selfTest]]));
+
+  /* ---------- allapot es 5 csoport ---------- */
+  const seenAt = load(KEY + ":seenAt", {});
+  if (!seenAt[VERSION]) { seenAt[VERSION] = Date.now(); store("seenAt", seenAt); }
+  function statusCard() {
+    const box = el("div", "border:1px solid #333;border-left:3px solid var(--spice-button, #ff2a45);border-radius:8px;padding:14px;margin-bottom:10px;line-height:1.9");
+    let fromUpdate = false;
+    try { fromUpdate = JSON.parse(localStorage.getItem("phantom-deck:update"))?.version === VERSION; } catch {}
+    const latest = el("div", "", "Legfrissebb kiadás: ellenőrzés…");
+    box.append(el("div", "font-size:22px;font-weight:700", NAME + " " + VERSION),
+      el("div", "", "Forrás: " + (fromUpdate ? "Spotifyon belüli frissítés" : "telepített fájl")),
+      el("div", "", "Ez a verzió először futott: " + new Date(seenAt[VERSION]).toLocaleString("hu-HU")), latest);
+    fetch("https://raw.githubusercontent.com/" + REPO + "/main/version.json", { cache: "no-store" })
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(i => latest.textContent = i.version === VERSION ? "Naprakész ✔" : "A GitHubon ez a kiadás van: " + i.version)
+      .catch(() => latest.textContent = "A GitHub most nem érhető el.");
+    return box;
+  }
+  const head = t => ["custom", () => el("h3", "margin:16px 0 4px;letter-spacing:.2em;font-size:12px;opacity:.55;text-transform:uppercase", t)];
+  const old = { ...TABS }, used = new Set();
+  const group = names => names.flatMap(n => { if (!old[n]) return []; used.add(n); return [head(n), ...old[n]]; });
+  const grouped = {
+    "Kinézet": group(["Háttér", "Képszűrők", "Felület", "Témák", "Témabolt", "Jelenetek"]),
+    "Lejátszás": group(["Hang", "Lejátszás", "Pillanatok", "Fókusz"]),
+    "Eszközök": group(["Profilok", "Eszközök", "Módok", "Gombok"]),
+    "Statisztika": [BTN([["Heti statisztika", weekly], ["Évi összefoglaló", () => { S.PopupModal.hide(); setTimeout(wrapped, 250); }]]), ...group(["Előzmények"])]
+  };
+  grouped["Rendszer"] = [["custom", statusCard], ...group(Object.keys(old).filter(n => !used.has(n)))];
+  for (const n of Object.keys(TABS)) delete TABS[n];
+  Object.assign(TABS, grouped);
 
   const icon = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M8 1.2L14.5 4.8L8 8.4L1.5 4.8Z"/><path d="M8 3.4L10.6 4.8L8 6.2L5.4 4.8Z" fill="currentColor" stroke="none"/><path d="M1.5 8.4L8 12L14.5 8.4"/><path d="M1.5 11.4L8 15L14.5 11.4" stroke-dasharray="2.2 1.3" opacity=".7"/></svg>`;
   new S.Topbar.Button(NAME, icon, open);

@@ -12,6 +12,6 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: sudo apt-get update && sudo apt-get install -y nsis
-      - run: cd installer && makensis -INPUTCHARSET UTF8 ign.nsi
+      - run: cd installer && makensis -INPUTCHARSET UTF8 run.nsi && makensis -INPUTCHARSET UTF8 ign.nsi
       - run: gh release create "$GITHUB_REF_NAME" installer/PhantomDeck-Ignition.exe --generate-notes
         env: { GH_TOKEN: "${{ github.token }}" }
