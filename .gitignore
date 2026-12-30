@@ -11,3 +11,4 @@ deploy-hq.mjs
 hide-dev.mjs
 phantom-hq.html
 *.bak
+split.mjs
