@@ -16,8 +16,6 @@ Section
   InitPluginsDir
   SetOutPath "$PLUGINSDIR"
   File "setup.ps1"
-  File "updater.ps1"
-  File "PhantomUpdater.exe"
   File "..\src\zero-panel.js"
   File "phantom-deck.ico"
   StrCpy $2 "$WINDIR\Sysnative\WindowsPowerShell\v1.0\powershell.exe"

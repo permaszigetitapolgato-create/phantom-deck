@@ -124,27 +124,8 @@ $work = {
         $sync.Step = 1; $sync.Text = "Modulok beépítése..."
         Stop-Process -Name Spotify -Force -ErrorAction SilentlyContinue
         New-Item -ItemType Directory -Force (Join-Path $root "Extensions") | Out-Null
-        $upd = Join-Path $root "phantom-deck"
-        $external = $false
-        if ($restore) { schtasks.exe /Delete /F /TN "PhantomDeckUpdate" 2>$null | Out-Null }
-        elseif ($opt.Ext) {
-            try {
-                New-Item -ItemType Directory -Force $upd | Out-Null
-                Copy-Item (Join-Path $dir "updater.ps1"), (Join-Path $dir "PhantomUpdater.exe") $upd -Force
-                $pub = [regex]::Match([IO.File]::ReadAllText((Join-Path $dir "zero-panel.js")), 'const PUBKEY = "([^"]+)"').Groups[1].Value
-                if ($pub) {
-                    Set-Content (Join-Path $upd "pubkey.txt") $pub
-                    $exe = Join-Path $upd "PhantomUpdater.exe"
-                    schtasks.exe /Create /F /TN "PhantomDeckUpdate" /SC MINUTE /MO 30 /TR ('\"' + $exe + '\"') | Out-Null
-                    $external = ($LASTEXITCODE -eq 0)
-                    $link = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath("Programs")) "Phantom Deck frissítés.lnk"))
-                    $link.TargetPath = $exe; $link.Arguments = "-Manual"; $link.Save()
-                }
-            } catch { $external = $false }
-        }
         if (-not $restore -and $opt.Ext) {
             $js = [IO.File]::ReadAllText((Join-Path $dir "zero-panel.js"))
-            if ($external) { $js = $js.Replace("const EXTERNAL_UPDATER = false;", "const EXTERNAL_UPDATER = true;") }
             if (-not $opt.Intro) { $js = $js.Replace("const INSTALL_SPLASH = true;", "const INSTALL_SPLASH = false;") }
             [IO.File]::WriteAllText((Join-Path $root "Extensions\zero-panel.js"), $js)
         }

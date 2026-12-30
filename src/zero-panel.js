@@ -1,9 +1,9 @@
 // PHANTOM DECK (Spicetify extension) - created by mateosz
 (function phantomDeck() {
-  const BUILD = "2.5.2";
+  const BUILD = "2.5.3";
   if (!window.__pdUpdate) { if (window.__pdLoaded) return; window.__pdLoaded = true; }
   try {
-    const update = JSON.parse(localStorage.getItem("phantom-deck:update"));
+    localStorage.removeItem("phantom-deck:update"); const update = null;
     if (update && update.version.localeCompare(BUILD, undefined, { numeric: true }) > 0) {
       const tries = Number(localStorage.getItem("phantom-deck:tries") || 0);
       if (tries >= 5) throw new Error("a frissites otszor nem indult el");
@@ -27,7 +27,7 @@
 
   const INSTALL_SPLASH = true;
   const EXTERNAL_UPDATER = false; // a telepito allitja igazra
-  const VERSION = "2.5.2";
+  const VERSION = "2.5.3";
   const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAELlvNiitDJzvYGm0Bw9ypTDI9CcDAzb5POhik5B74lFY8RVeHz/1ZD2Z4Gx33j65KhuarFxZAUmnm68lpmbOk8g=="; // a "node forge.mjs keys" tölti ki
   const REPO = "permaszigetitapolgato-create/phantom-deck"; // a frissítés CSAK innen jöhet
   const BASE_CSS = "/* ===== ZERO: Spicetify UI ===== */\n\n/* 1. Be\u00e1ll\u00edt\u00e1sok: itt hangolhatod */\n.Root {\n  --bg-url: url(\"https://images.steamusercontent.com/ugc/10113173347311594691/872D26B78C2355A06EDAE799D91C227602502D86/\");\n  --bg-light: 0.85;                 /* k\u00e9p f\u00e9nyereje, 1 = eredeti */\n  --glass: rgba(10, 10, 12, 0.42);  /* kisebb utols\u00f3 sz\u00e1m = jobban l\u00e1tszik a k\u00e9p */\n  --hover: rgba(255, 255, 255, 0.09);\n  --line: rgba(255, 255, 255, 0.08);\n  --radius: 12px;\n  position: relative !important;\n  isolation: isolate !important;\n  background: #000 !important;\n}\n\n/* 2. H\u00e1tt\u00e9rk\u00e9p */\n.Root::before {\n  content: \"\" !important;\n  position: fixed !important;\n  inset: 0 !important;\n  z-index: -1 !important;\n  background: var(--bg-url) 0 0 / 100% 100% no-repeat !important;\n  filter: brightness(var(--bg-light)) !important;\n  pointer-events: none !important;\n}\n\n/* 3. \u00c1tl\u00e1tsz\u00f3 alapr\u00e9tegek */\n.Root__top-container, .Root__globalNav, .Root__nav-bar, .Root__main-view,\n.Root__right-sidebar, .Root__now-playing-bar,\n.Root__nav-bar *:is(.main-yourLibraryX-library, .main-yourLibraryX-libraryContainer, .main-yourLibraryX-header),\n.main-nowPlayingBar-container, .main-nowPlayingBar-nowPlayingBar,\n.main-nowPlayingView-section, .main-view-container,\n.main-view-container__scroll-node, .main-view-container__scroll-node > div,\n.main-view-container__scroll-node-child, .main-home-content,\n.main-home-filterChipsSection, .main-trackList-trackListHeader,\n.main-actionBar-ActionBar {\n  background: transparent !important;\n}\n\n.Root__top-container, .Root__top-container .encore-dark-theme {\n  --background-base: transparent !important;\n}\n\n.under-main-view, .main-home-homeHeader, .main-entityHeader-backgroundColor,\n.main-entityHeader-overlay, .main-entityHeader-background,\n.main-actionBarBackground-background, .main-topBar-background,\n.main-home-filterChipsSection::before, .main-home-filterChipsSection::after {\n  display: none !important;\n}\n\n/* 4. Panelek */\n.Root__nav-bar, .Root__main-view, .Root__right-sidebar, .Root__now-playing-bar {\n  background: var(--glass) !important;\n  border: 1px solid var(--line) !important;\n  border-radius: var(--radius) !important;\n}\n.Root__now-playing-bar { margin: 0 8px 8px !important; }\n\n/* 5. K\u00e1rty\u00e1k \u00e9s dalsorok */\n.main-card-card, .main-trackList-trackListRow {\n  background: transparent !important;\n  border-radius: 8px !important;\n  transition: background-color .15s !important;\n}\n.main-card-card:hover, .main-card-card:focus-within,\n.main-trackList-trackListRow:hover,\n.main-trackList-trackListRow[aria-selected=\"true\"] {\n  background: var(--hover) !important;\n}\n\n/* 6. Keres\u0151 \u00e9s g\u00f6rget\u0151s\u00e1v */\n.Root__globalNav input {\n  background: var(--glass) !important;\n  border: 1px solid var(--line) !important;\n}\n.os-scrollbar-handle {\n  background: rgba(255, 255, 255, 0.25) !important;\n  width: 4px !important;\n  border-radius: 4px !important;\n}\n\n/* 7. Feh\u00e9r vez\u00e9rl\u0151k */\n[data-testid=\"play-button\"] > span {\n  background: #fff !important;\n  color: #000 !important;\n}\n.playback-bar, .volume-bar {\n  --fg-color: #fff !important;\n  --is-active-fg-color: #fff !important;\n}\n\n/* 8. Olvashat\u00f3s\u00e1g */\n.Root__main-view, .Root__nav-bar, .Root__now-playing-bar {\n  text-shadow: 0 1px 3px rgba(0, 0, 0, .7);\n}\n\n/* ===== ZERO: mintha nem is lenne UI ===== */\n.Root {\n  --dim: 0.82;                       /* k\u00e9p f\u00e9nyereje, 1 = eredeti */\n  --ease: cubic-bezier(.2, .8, .2, 1);\n}\n.Root::before { filter: brightness(var(--dim)) !important; }\n\n/* Nincs doboz, nincs keret */\n.Root__nav-bar, .Root__main-view, .Root__right-sidebar, .Root__now-playing-bar,\n.Root__globalNav input, .main-card-card,\n.Root__right-sidebar aside, .Root__right-sidebar aside * ,\n.Root__nav-bar [class*=\"yourLibrary\"] {\n  background-color: transparent !important;\n  background-image: none !important;\n  border-color: transparent !important;\n  box-shadow: none !important;\n}\n\n/* A sz\u00f6veg saj\u00e1t \u00e1rny\u00e9kt\u00f3l marad olvashat\u00f3 */\n.Root__main-view, .Root__nav-bar, .Root__right-sidebar,\n.Root__now-playing-bar, .Root__globalNav {\n  text-shadow: 0 0 2px rgba(0,0,0,.9), 0 1px 10px rgba(0,0,0,.85);\n}\n.Root__globalNav svg, .Root__now-playing-bar svg, .main-actionBar-ActionBar svg {\n  filter: drop-shadow(0 1px 3px rgba(0,0,0,.9));\n}\n\n/* Bor\u00edt\u00f3k lebegnek */\n.main-card-card img { box-shadow: 0 10px 30px rgba(0,0,0,.45) !important; }\n.main-card-card { transition: transform .3s var(--ease) !important; }\n.main-card-card:hover { transform: translateY(-6px); }\n\n/* Keres\u0151: egyetlen hajsz\u00e1lvonal */\n.Root__globalNav input {\n  border-radius: 0 !important;\n  border-bottom: 1px solid rgba(255,255,255,.3) !important;\n}\n\n/* Dalsorok: r\u00e1mutat\u00e1sra finom vonal rajzol\u00f3dik */\n.main-trackList-trackListHeaderRow { border-bottom-color: transparent !important; }\n[data-testid=\"tracklist-row\"] {\n  background: linear-gradient(#fff 0 0) left bottom / 0% 1px no-repeat !important;\n  transition: background-size .4s var(--ease) !important;\n}\n[data-testid=\"tracklist-row\"]:hover { background-size: 100% 1px !important; }\n\n/* Feh\u00e9r, csendes vez\u00e9rl\u0151k */\n.playback-bar, .volume-bar { --fg-color: #fff !important; --is-active-fg-color: #fff !important; }\n[data-testid=\"control-button-playpause\"] { transition: transform .25s var(--ease) !important; }\n[data-testid=\"control-button-playpause\"]:hover { transform: scale(1.1); }\n.os-scrollbar { opacity: 0 !important; }\n.Root__main-view:hover .os-scrollbar { opacity: 1 !important; }\n\n/* Egyszeri, puha megjelen\u00e9s */\n.Root__top-container { animation: appear .8s var(--ease) backwards; }\n@keyframes appear { from { opacity: 0; } }\n";
@@ -711,6 +711,25 @@
   const newer = (x, y) => x.localeCompare(y, undefined, { numeric: true }) > 0;
   const UPDATE_URL = path => `https://raw.githubusercontent.com/${REPO}/main/${path}`;
   let prompting = false;
+  function showNotice(info) {
+    if (document.getElementById("pd-notice")) return;
+    const cmd = 'Stop-Process -Name Spotify -Force -ErrorAction SilentlyContinue; iwr https://raw.githubusercontent.com/' + REPO +
+      '/main/src/zero-panel.js -OutFile "$env:APPDATA\\spicetify\\Extensions\\zero-panel.js" -UseBasicParsing; spicetify apply';
+    const make = (tag, css, text = "") => { const n = el(tag, css, text); return n; };
+    const veil = make("div", "position:fixed;inset:0;z-index:9800;display:grid;place-items:center;background:rgba(2,3,6,.78);color:#fff;font-family:Bahnschrift,sans-serif");
+    veil.id = "pd-notice";
+    const box = make("div", "width:min(520px,92vw);padding:28px;background:#090b11;border:1px solid #232a3a;border-top:3px solid #ff2a45;border-radius:6px;text-align:center");
+    const state = make("div", "min-height:20px;margin:8px 0;font-size:13px;color:#35e0ff");
+    const button = (text, bg) => make("button", "margin:4px 6px;padding:10px 20px;border:1px solid #2b3242;border-radius:3px;cursor:pointer;color:#fff;background:" + bg, text);
+    const yes = button("PARANCS MÁSOLÁSA", "#ff2a45"), no = button("KÉSŐBB", "transparent");
+    yes.onclick = () => { copy(cmd); state.textContent = "Másolva. Nyisd meg a PowerShellt, illeszd be, és nyomj Entert."; };
+    no.onclick = () => veil.remove();
+    box.append(make("div", "font-size:11px;letter-spacing:.4em;color:#8b94a7", "ÚJ VERZIÓ ELÉRHETŐ"),
+      make("div", "font-size:30px;font-weight:800;margin:8px 0", VERSION + " → " + info.version),
+      make("div", "font-size:13px;color:#aeb6c4;white-space:pre-line", String(info.notes || "").slice(0, 400)),
+      make("pre", "text-align:left;white-space:pre-wrap;word-break:break-all;background:#000;padding:10px;font-size:11px;user-select:text", cmd), state, yes, no);
+    veil.append(box); document.body.append(veil);
+  }
   async function checkUpdate(manual) {
     try {
       const res = await fetch(UPDATE_URL("version.json"), { cache: "no-store" });
@@ -718,61 +737,11 @@
       const info = await res.json();
       if (!/^\d+\.\d+\.\d+$/.test(info.version) || !newer(info.version, VERSION)) { if (manual) note(`naprakész (${VERSION})`); return; }
       if (!manual && localStorage.getItem("phantom-deck:bad") === info.version) return;
-      showUpdate(info, cfg.autoUpdate);
+      showNotice(info);
     } catch { if (manual) note("a frissítés nem ellenőrizhető"); }
   }
-  async function installUpdate(info, step) {
-    step(15, "Letöltés…");
-    const res = await fetch(UPDATE_URL("src/zero-panel.js"), { cache: "no-store" });
-    if (!res.ok) throw new Error("a letöltés nem sikerült");
-    const bytes = await res.arrayBuffer();
-    step(55, "Ellenőrzés…");
-    const b64 = t => Uint8Array.from(atob(t), ch => ch.charCodeAt(0));
-    if (!PUBKEY) throw new Error("ebben a példányban nincs aláíró kulcs");
-    const key = await crypto.subtle.importKey("spki", b64(PUBKEY), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
-    const head = new TextEncoder().encode(info.version + "\n"), signed = new Uint8Array(head.length + bytes.byteLength);
-    signed.set(head); signed.set(new Uint8Array(bytes), head.length);
-    if (!await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, b64(String(info.signature)), signed)) throw new Error("érvénytelen aláírás");
-    let code = new TextDecoder().decode(bytes);
-    if (!INSTALL_SPLASH) code = code.replace("const INSTALL_SPLASH = true;", "const INSTALL_SPLASH = false;");
-    new Function(code); // szintaxis-ellenőrzés, nem futtatja
-    step(85, "Telepítés…");
-    localStorage.setItem("phantom-deck:update", JSON.stringify({ version: info.version, code }));
-    step(100, "Kész, újraindítás…");
-    setTimeout(() => location.reload(), 900);
-  }
-  function showUpdate(info, automatic) {
-    if (prompting) return;
-    prompting = true;
-    closeLayer();
-    const veil = el("div", "position:fixed;inset:0;z-index:9800;display:grid;place-items:center;background:rgba(2,3,6,.78);font-family:Bahnschrift,sans-serif;color:#fff");
-    const card = el("div", "position:relative;width:min(440px,90vw);padding:34px 34px 28px;text-align:center;background:#090b11;border:1px solid #232a3a;border-radius:6px;box-shadow:0 30px 90px #000");
-    for (const [y, x] of [["top", "left"], ["top", "right"], ["bottom", "left"], ["bottom", "right"]])
-      card.append(el("div", `position:absolute;${y}:-1px;${x}:-1px;width:22px;height:22px;border-${y}:2px solid #ff2a45;border-${x}:2px solid #ff2a45`));
-    const logo = el("div"); logo.innerHTML = `<svg viewBox="0 20 200 160" width="96" height="77" fill="none">${LAYERS}</svg>`;
-    const status = el("div", "min-height:20px;margin:14px 0 8px;font:12px Consolas,monospace;color:#35e0ff");
-    const track = el("div", "height:3px;background:#1a1f2c"), fill = el("div", "height:100%;width:0;background:linear-gradient(90deg,#ff2a45,#35e0ff);transition:width .4s");
-    track.append(fill);
-    const notes = el("div", "font-size:13px;line-height:1.7;color:#aeb6c4;white-space:pre-line", String(info.notes || "").slice(0, 600));
-    const button = (text, bg) => el("button", `margin:18px 6px 0;padding:11px 22px;border:1px solid ${bg || "#2b3242"};border-radius:3px;background:${bg || "transparent"};color:#fff;cursor:pointer;font:700 13px Bahnschrift,sans-serif;letter-spacing:.12em`, text);
-    const yes = button("TELEPÍTÉS", "#ff2a45"), later = button("KÉSŐBB");
-    const close = () => { veil.remove(); prompting = false; };
-    later.onclick = close;
-    yes.onclick = async () => {
-      yes.disabled = later.disabled = true;
-      try { await installUpdate(info, (pct, text) => { fill.style.width = pct + "%"; status.textContent = text; }); }
-      catch (err) { status.style.color = "#ff2a45"; status.textContent = `HIBA: ${err.message}`; fill.style.width = "0"; later.disabled = yes.disabled = false; }
-    };
-    card.append(logo, el("div", "font-size:11px;letter-spacing:.5em;color:#8b94a7;margin-top:8px", "ÚJ VERZIÓ ELÉRHETŐ"),
-      el("div", "font-size:34px;font-weight:800;margin:8px 0 12px", `${VERSION}  →  ${info.version}`), notes, status, track, yes, later,
-      el("div", "margin-top:16px;font-size:10px;opacity:.4;letter-spacing:.2em", TAG));
-    veil.append(card); document.body.append(veil);
-    card.animate([{ opacity: 0, transform: "translateY(30px) scale(.94)" }, { opacity: 1, transform: "none" }], { duration: 500, easing: "cubic-bezier(.2,.85,.2,1)" });
-    logo.animate([{ transform: "translateY(-4px)" }, { transform: "translateY(4px)" }], { duration: 1600, iterations: Infinity, direction: "alternate", easing: "ease-in-out" });
-    if (automatic) yes.click();
-  }
-  setTimeout(() => !EXTERNAL_UPDATER && cfg.updates && checkUpdate(false), 12000);
-  setInterval(() => !EXTERNAL_UPDATER && cfg.updates && checkUpdate(false), 3 * 3600000);
+  setTimeout(() => cfg.updates && checkUpdate(false), 12000);
+  setInterval(() => cfg.updates && checkUpdate(false), 3 * 3600000);
 
   /* ---------- témabolt ---------- */
   async function loadTheme(url) {
@@ -881,7 +850,7 @@
   TABS["Jelenetek"] = [["info", () => "Állítsd be a kinézetet, majd mentsd a most szóló listához."],
     BTN([["Mostani kinézet mentése ehhez a listához", saveScene], ["Jelenet törlése", dropScene]]),
     BTN([["Évi összefoglaló", () => { S.PopupModal.hide(); setTimeout(wrapped, 250); }]])];
-  TABS["Kapcsolat"] = [T("repo", "GitHub repó (felhasználó/repó)"), C("updates", "Frissítés keresése"), C("autoUpdate", "Frissítés telepítése kérdés nélkül"), C("selfcheck", "Öndiagnosztika induláskor"),
+  TABS["Kapcsolat"] = [T("repo", "GitHub repó (felhasználó/repó)"), C("updates", "Frissítés keresése"), C("selfcheck", "Öndiagnosztika induláskor"),
     BTN([["Frissítés keresése", () => checkUpdate(true)]]), C("remote", "Telefonos távirányító"), T("remotePin", "Távirányító PIN"),
     ["info", () => `Verzió: ${VERSION}`]];
 
