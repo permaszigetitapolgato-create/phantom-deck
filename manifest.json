@@ -1,0 +1,22 @@
+{
+  "name": "Phantom Deck",
+  "description": "Custom background, clean UI, themes, scenes, lyrics mode, sleep timer, stats and more in one panel. Hungarian interface.",
+  "preview": "preview.png",
+  "main": "src/zero-panel.js",
+  "readme": "README.md",
+  "branch": "main",
+  "authors": [
+    {
+      "name": "mateosz",
+      "url": "https://github.com/permaszigetitapolgato-create/phantom-deck"
+    }
+  ],
+  "tags": [
+    "background",
+    "theme",
+    "customization",
+    "lyrics",
+    "sleep timer",
+    "statistics"
+  ]
+}
